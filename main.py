@@ -1047,7 +1047,7 @@ KV_BUILDER = '''
 <HistoryRecycleItem>:
     orientation: "vertical"
     size_hint_y: None
-    height: dp(122)
+    height: dp(126)
     padding: [dp(12), dp(10)]
     spacing: dp(6)
     radius: [14]
@@ -1136,8 +1136,9 @@ KV_BUILDER = '''
     MDBoxLayout:
         orientation: "horizontal"
         size_hint_y: None
-        height: dp(22) if (root.text_date or root.text_amount) else 0
+        height: dp(26) if (root.text_date or root.text_amount) else 0
         opacity: 1 if (root.text_date or root.text_amount) else 0
+        spacing: dp(8)
 
         MDLabel:
             text: root.text_date
@@ -1146,7 +1147,11 @@ KV_BUILDER = '''
             theme_text_color: "Hint"
             halign: "left"
             valign: "center"
-            size_hint_x: 0.45
+            max_lines: 1
+            shorten: True
+            shorten_from: "right"
+            text_size: self.size
+            size_hint_x: 1
             font_name: 'ArabicFont'
 
         MDLabel:
@@ -1158,13 +1163,15 @@ KV_BUILDER = '''
             halign: "right"
             valign: "center"
             font_size: "15.5sp"
-            size_hint_x: 0.55
+            max_lines: 1
+            shorten: False
+            adaptive_width: True
             font_name: 'ArabicFont'
 
 <HistoryRecycleView>:
     viewclass: 'HistoryRecycleItem'
     RecycleBoxLayout:
-        default_size: None, dp(122)
+        default_size: None, dp(126)
         default_size_hint: 1, None
         size_hint_y: None
         height: self.minimum_height
@@ -5622,28 +5629,38 @@ class RestaurantApp(MDApp):
             )
             content.add_widget(store_card)
 
-        update_card = MDCard(
+        about_card = _make_section_card()
+        _add_card_header(about_card, 'information-outline', 'À PROPOS')
+        about_row = MDBoxLayout(orientation='horizontal', spacing=dp(10), size_hint_y=None, adaptive_height=True, padding=[dp(4), dp(2), dp(4), dp(2)])
+        about_row.add_widget(self._ui_icon_pill('silverware-fork-knife', (0.09, 0.44, 0.84, 0.12), (0.09, 0.44, 0.84, 1), size_dp=40, icon_size='21sp'))
+        about_txt = MDBoxLayout(orientation='vertical', size_hint_x=1, size_hint_y=None, adaptive_height=True, spacing=dp(2), pos_hint={'center_y': 0.5})
+        about_txt.add_widget(self._ui_wrap_label(f'{APP_NAME} • v{APP_VERSION}', font_style='Subtitle2', bold=True, theme_color='Primary', min_h=20))
+        about_txt.add_widget(self._ui_wrap_label(f'© {COPYRIGHT_YEAR} • Tous droits réservés', font_style='Caption', theme_color='Secondary', min_h=16))
+        about_row.add_widget(about_txt)
+        about_card.add_widget(about_row)
+        about_card.add_widget(MDSeparator(height=dp(1), color=(0.9, 0.91, 0.94, 1)))
+        dev_row = MDBoxLayout(orientation='horizontal', spacing=dp(8), size_hint_y=None, adaptive_height=True, padding=[dp(6), dp(2), dp(4), dp(2)])
+        dev_row.add_widget(MDIcon(icon='code-tags', theme_text_color='Custom', text_color=(0.09, 0.44, 0.84, 1), font_size='18sp', size_hint=(None, None), size=(dp(20), dp(20)), pos_hint={'center_y': 0.5}))
+        dev_row.add_widget(self._ui_wrap_label('Développeur : R.SEIFEDDINE', font_style='Caption', bold=True, theme_color='Custom', text_color=(0.14, 0.22, 0.36, 1), min_h=18))
+        about_card.add_widget(dev_row)
+        about_card.add_widget(MDSeparator(height=dp(1), color=(0.9, 0.91, 0.94, 1)))
+        btn_update = MDCard(
             orientation='horizontal',
-            padding=[dp(12), dp(10)],
-            spacing=dp(12),
-            size_hint_y=None,
-            height=dp(62),
-            radius=[14],
-            elevation=0,
-            md_bg_color=(0.92, 0.97, 0.97, 1),
-            line_color=(0.76, 0.89, 0.89, 1),
-            line_width=1,
+            size_hint=(1, None),
+            height=dp(44),
+            radius=[11],
+            elevation=1,
+            md_bg_color=(0.06, 0.50, 0.56, 1),
             ripple_behavior=True,
+            padding=[dp(12), 0, dp(12), 0],
+            spacing=dp(8),
             on_release=lambda x: [self.dialog.dismiss(), webbrowser.open('https://resto.magpro-soft.com/')],
         )
-        update_card.add_widget(self._ui_icon_pill('cloud-download', (0.08, 0.55, 0.55, 0.14), (0.08, 0.55, 0.55, 1), size_dp=38, icon_size='22sp'))
-        upd_txt = MDBoxLayout(orientation='vertical', size_hint_x=1, size_hint_y=None, adaptive_height=True, pos_hint={'center_y': 0.5}, spacing=dp(2))
-        upd_txt.add_widget(self._ui_wrap_label("Mise à jour de l'application", font_style='Subtitle2', bold=True, theme_color='Primary', min_h=20))
-        upd_txt.add_widget(self._ui_wrap_label(f'Version actuelle : {APP_VERSION} • © {COPYRIGHT_YEAR}', font_style='Caption', theme_color='Secondary', min_h=16))
-        upd_txt.bind(height=lambda inst, val: setattr(update_card, 'height', max(dp(62), val + dp(20))))
-        update_card.add_widget(upd_txt)
-        update_card.add_widget(MDIcon(icon='open-in-new', theme_text_color='Hint', font_size='20sp', size_hint=(None, None), size=(dp(22), dp(22)), pos_hint={'center_y': 0.5}))
-        content.add_widget(update_card)
+        btn_update.add_widget(MDIcon(icon='cloud-download', theme_text_color='Custom', text_color=(1, 1, 1, 1), font_size='19sp', size_hint=(None, None), size=(dp(20), dp(20)), pos_hint={'center_y': 0.5}))
+        btn_update.add_widget(MDLabel(text="Mise à jour de l'application", bold=True, font_size='13.5sp', theme_text_color='Custom', text_color=(1, 1, 1, 1), halign='center', valign='middle', max_lines=1, shorten=True, shorten_from='right', pos_hint={'center_y': 0.5}))
+        btn_update.add_widget(MDIcon(icon='open-in-new', theme_text_color='Custom', text_color=(1, 1, 1, 0.92), font_size='18sp', size_hint=(None, None), size=(dp(19), dp(19)), pos_hint={'center_y': 0.5}))
+        about_card.add_widget(btn_update)
+        content.add_widget(about_card)
 
         scroll_view.add_widget(content)
         wrapper.add_widget(scroll_view)
@@ -12243,12 +12260,12 @@ class RestaurantApp(MDApp):
         class _ExpenseRecycleItem(RecycleDataViewBehavior, MDCard):
             def __init__(self, **kwargs):
                 super().__init__(**kwargs)
-                self.orientation = 'horizontal'
+                self.orientation = 'vertical'
                 self.size_hint_y = None
-                self.height = dp(96)
-                self.padding = [dp(10), dp(10)]
-                self.spacing = dp(10)
-                self.radius = [12]
+                self.height = dp(114)
+                self.padding = [dp(12), dp(10)]
+                self.spacing = dp(6)
+                self.radius = [14]
                 self.elevation = 0
                 self.md_bg_color = (1, 1, 1, 1)
                 self.line_color = (0.89, 0.91, 0.94, 1)
@@ -12256,14 +12273,21 @@ class RestaurantApp(MDApp):
                 self.raw_data = None
                 self.is_info = False
 
+                top_row = MDBoxLayout(
+                    orientation='horizontal',
+                    size_hint_y=None,
+                    height=dp(36),
+                    spacing=dp(8),
+                )
+
                 self.icon_badge = MDFloatLayout(
                     size_hint=(None, None),
-                    size=(dp(40), dp(40)),
+                    size=(dp(36), dp(36)),
                     pos_hint={'center_y': 0.5},
                 )
                 with self.icon_badge.canvas.before:
                     self._badge_bg_color = Color(0.94, 0.95, 0.97, 1)
-                    self._badge_rect = RoundedRectangle(pos=self.icon_badge.pos, size=self.icon_badge.size, radius=[dp(20)])
+                    self._badge_rect = RoundedRectangle(pos=self.icon_badge.pos, size=self.icon_badge.size, radius=[dp(18)])
 
                 def _sync_badge(inst, val):
                     self._badge_rect.pos = inst.pos
@@ -12275,91 +12299,32 @@ class RestaurantApp(MDApp):
                     icon='cash-minus',
                     theme_text_color='Custom',
                     text_color=(0.80, 0.14, 0.14, 1),
-                    font_size='22sp',
+                    font_size='20sp',
                     size_hint=(None, None),
-                    size=(dp(24), dp(24)),
+                    size=(dp(22), dp(22)),
                     halign='center',
                     valign='middle',
                     pos_hint={'center_x': 0.5, 'center_y': 0.5},
                 )
                 self.icon_badge.add_widget(self.ico_cat)
-                self.add_widget(self.icon_badge)
+                top_row.add_widget(self.icon_badge)
 
-                info_box = MDBoxLayout(
-                    orientation='vertical',
-                    size_hint_x=1,
-                    size_hint_y=1,
-                    spacing=dp(2),
-                )
-                top_row = MDBoxLayout(
-                    orientation='horizontal',
-                    size_hint_y=None,
-                    height=dp(22),
-                    spacing=dp(6),
-                )
                 self.lbl_cat = MDLabel(
                     text='',
                     font_name='ArabicFont',
-                    font_style='Subtitle2',
+                    font_style='Subtitle1',
+                    font_size='14.5sp',
                     bold=True,
                     theme_text_color='Primary',
                     halign='left',
-                    valign='middle',
+                    valign='center',
                     max_lines=1,
                     shorten=True,
                     shorten_from='right',
-                    size_hint_x=0.56,
+                    size_hint_x=1,
                 )
                 self.lbl_cat.bind(size=lambda inst, val: setattr(inst, 'text_size', val))
-
-                self.lbl_amt = MDLabel(
-                    text='',
-                    font_name='ArabicFont',
-                    font_style='Subtitle2',
-                    bold=True,
-                    theme_text_color='Custom',
-                    text_color=(0.82, 0.12, 0.12, 1),
-                    halign='right',
-                    valign='middle',
-                    max_lines=1,
-                    size_hint_x=0.44,
-                )
-                self.lbl_amt.bind(size=lambda inst, val: setattr(inst, 'text_size', val))
                 top_row.add_widget(self.lbl_cat)
-                top_row.add_widget(self.lbl_amt)
-                info_box.add_widget(top_row)
-
-                self.lbl_desc = MDLabel(
-                    text='',
-                    font_name='ArabicFont',
-                    font_style='Caption',
-                    theme_text_color='Secondary',
-                    halign='left',
-                    valign='center',
-                    max_lines=2,
-                    shorten=True,
-                    shorten_from='right',
-                    size_hint_y=1,
-                )
-                self.lbl_desc.bind(size=lambda inst, val: setattr(inst, 'text_size', val))
-                info_box.add_widget(self.lbl_desc)
-
-                self.lbl_meta = MDLabel(
-                    text='',
-                    font_name='ArabicFont',
-                    font_style='Caption',
-                    theme_text_color='Hint',
-                    halign='left',
-                    valign='middle',
-                    max_lines=1,
-                    shorten=True,
-                    shorten_from='right',
-                    size_hint_y=None,
-                    height=dp(16),
-                )
-                self.lbl_meta.bind(size=lambda inst, val: setattr(inst, 'text_size', val))
-                info_box.add_widget(self.lbl_meta)
-                self.add_widget(info_box)
 
                 self.acts_box = MDBoxLayout(
                     orientation='horizontal',
@@ -12420,7 +12385,63 @@ class RestaurantApp(MDApp):
 
                 self.acts_box.add_widget(self.btn_edit)
                 self.acts_box.add_widget(self.btn_del)
-                self.add_widget(self.acts_box)
+                top_row.add_widget(self.acts_box)
+                self.add_widget(top_row)
+
+                self.lbl_desc = MDLabel(
+                    text='',
+                    font_name='ArabicFont',
+                    font_style='Caption',
+                    font_size='13sp',
+                    theme_text_color='Secondary',
+                    halign='left',
+                    valign='center',
+                    max_lines=2,
+                    shorten=True,
+                    shorten_from='right',
+                    size_hint_y=1,
+                )
+                self.lbl_desc.bind(size=lambda inst, val: setattr(inst, 'text_size', val))
+                self.add_widget(self.lbl_desc)
+
+                self.bottom_row = MDBoxLayout(
+                    orientation='horizontal',
+                    size_hint_y=None,
+                    height=dp(26),
+                    spacing=dp(8),
+                )
+                self.lbl_meta = MDLabel(
+                    text='',
+                    font_name='ArabicFont',
+                    font_style='Caption',
+                    font_size='11.5sp',
+                    theme_text_color='Hint',
+                    halign='left',
+                    valign='center',
+                    max_lines=1,
+                    shorten=True,
+                    shorten_from='right',
+                    size_hint_x=1,
+                )
+                self.lbl_meta.bind(size=lambda inst, val: setattr(inst, 'text_size', val))
+
+                self.lbl_amt = MDLabel(
+                    text='',
+                    font_name='ArabicFont',
+                    font_style='Subtitle1',
+                    font_size='15.5sp',
+                    bold=True,
+                    theme_text_color='Custom',
+                    text_color=(0.82, 0.12, 0.12, 1),
+                    halign='right',
+                    valign='center',
+                    max_lines=1,
+                    shorten=False,
+                    adaptive_width=True,
+                )
+                self.bottom_row.add_widget(self.lbl_meta)
+                self.bottom_row.add_widget(self.lbl_amt)
+                self.add_widget(self.bottom_row)
 
             def _on_edit(self, *args):
                 if self.is_info or not self.raw_data:
@@ -12448,9 +12469,12 @@ class RestaurantApp(MDApp):
                 self.ico_cat.text_color = data.get('icon_color', [0.80, 0.14, 0.14, 1])
 
                 self.lbl_cat.text = data.get('cat_text', '')
-                self.lbl_amt.text = data.get('amt_text', '')
                 self.lbl_desc.text = data.get('desc_text', '')
                 self.lbl_meta.text = data.get('meta_text', '')
+                amt_val = data.get('amt_text', '')
+                self.lbl_amt.text = amt_val
+                self.lbl_amt.texture_update()
+                self.lbl_amt.width = max(dp(1), self.lbl_amt.texture_size[0] + dp(2)) if amt_val else 0
 
                 if self.is_info:
                     self.md_bg_color = data.get('bg_color', [0.98, 0.98, 0.99, 1])
@@ -12460,10 +12484,8 @@ class RestaurantApp(MDApp):
                     self.acts_box.disabled = True
                     self.btn_edit.disabled = True
                     self.btn_del.disabled = True
-                    self.lbl_cat.size_hint_x = 1.0
-                    self.lbl_amt.size_hint_x = 0.0
-                    self.lbl_meta.height = 0
-                    self.lbl_meta.opacity = 0
+                    self.bottom_row.height = 0
+                    self.bottom_row.opacity = 0
                 else:
                     self.md_bg_color = data.get('bg_color', [1, 1, 1, 1])
                     self.line_color = (0.89, 0.91, 0.94, 1)
@@ -12472,10 +12494,8 @@ class RestaurantApp(MDApp):
                     self.acts_box.disabled = False
                     self.btn_edit.disabled = False
                     self.btn_del.disabled = False
-                    self.lbl_cat.size_hint_x = 0.56
-                    self.lbl_amt.size_hint_x = 0.44
-                    self.lbl_meta.height = dp(16)
-                    self.lbl_meta.opacity = 1
+                    self.bottom_row.height = dp(26)
+                    self.bottom_row.opacity = 1
 
                 return super().refresh_view_attrs(rv, index, {})
 
@@ -12514,7 +12534,7 @@ class RestaurantApp(MDApp):
 
         self.rv_expenses = _ExpenseRecycleView(self, size_hint=(1, 1))
         lm_exp = RecycleBoxLayout(
-            default_size=(None, dp(96)),
+            default_size=(None, dp(114)),
             default_size_hint=(1, None),
             size_hint_y=None,
             orientation='vertical',
@@ -12527,9 +12547,9 @@ class RestaurantApp(MDApp):
         self.rv_expenses.viewclass = _ExpenseRecycleItem
         content.add_widget(self.rv_expenses)
 
-        total_card = MDCard(orientation='horizontal', size_hint=(1, None), height=dp(46), radius=[12], elevation=0, md_bg_color=(1, 0.95, 0.95, 1), line_color=(0.92, 0.72, 0.72, 1), line_width=1, padding=[dp(14), 0])
-        total_card.add_widget(MDLabel(text='TOTAL DÉPENSES', font_style='Caption', bold=True, theme_text_color='Custom', text_color=(0.75, 0.15, 0.15, 1), valign='middle', size_hint_x=0.45))
-        self.lbl_exp_total = MDLabel(text='0,00 DA', bold=True, font_style='H6', theme_text_color='Custom', text_color=(0.82, 0.1, 0.1, 1), halign='right', valign='middle', size_hint_x=0.55)
+        total_card = MDCard(orientation='horizontal', size_hint=(1, None), height=dp(46), radius=[12], elevation=0, md_bg_color=(1, 0.95, 0.95, 1), line_color=(0.92, 0.72, 0.72, 1), line_width=1, padding=[dp(14), 0], spacing=dp(8))
+        total_card.add_widget(MDLabel(text='TOTAL DÉPENSES', font_style='Caption', bold=True, theme_text_color='Custom', text_color=(0.75, 0.15, 0.15, 1), valign='middle', adaptive_width=True, pos_hint={'center_y': 0.5}))
+        self.lbl_exp_total = MDLabel(text='0,00 DA', bold=True, font_style='H6', font_size='18sp', max_lines=1, shorten=False, theme_text_color='Custom', text_color=(0.82, 0.1, 0.1, 1), halign='right', valign='middle', size_hint_x=1)
         total_card.add_widget(self.lbl_exp_total)
         content.add_widget(total_card)
 
